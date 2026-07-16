@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Үйлену тойына шақыру / Махаббат пен Салтанат</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* CSS reset & base variables */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-page-gradient-start: #e5ebe4;
+            --bg-page-gradient-end: #f4f7f4;
+            --bg-paper: #faf8f5;
+            --bg-card: #ffffff;
+            --color-primary: #5f7d61;
+            --color-primary-dark: #4a614c;
+            --color-text: #2c3e2e;
+            --color-text-muted: #6e7e70;
+            --font-serif: 'Playfair Display', Georgia, serif;
+            --font-sans: 'Montserrat', sans-serif;
+            --shadow-soft: 0 10px 30px rgba(44, 62, 46, 0.05);
+            --shadow-medium: 0 15px 45px rgba(44, 62, 46, 0.08);
+            --transition-smooth: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        body {
+            font-family: var(--font-sans);
+            color: var(--color-text);
+            background-color: var(--bg-paper);
+            overflow-x: hidden;
+            line-height: 1.6;
+            scroll-behavior: smooth;
+        }
+
+        body.locked {
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Decorative Leaf SVG Elements */
+        .leaf-decor {
+            position: absolute;
+            pointer-events: none;
+            opacity: 0.15;
+            z-index: 1;
+            max-width: 150px;
+        }
+
+        .leaf-top-left { top: 0; left: 0; transform: rotate(0deg); }
+        .leaf-top-right { top: 0; right: 0; transform: scaleX(-1); }
+        .leaf-bottom-left { bottom: 0; left: 0; transform: scaleY(-1); }
+        .leaf-bottom-right { bottom: 0; right: 0; transform: scale(-1); }
+
+        /* Smooth scroll fade-in class */
+        .fade-in-element {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: var(--transition-smooth);
+        }
+
+        .fade-in-element.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 1. WELCOME COVER / ENVELOPE EFFECT */
+        #envelope-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(135deg, #e1e9e0 0%, #f4f7f4 100%);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 1.2s cubic-bezier(0.85, 0, 0.15, 1), opacity 1s ease;
+            overflow: hidden;
+        }
+
+        #envelope-wrapper.opened {
+            transform: translateY(-100vh);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Beautiful interactive card inside envelope */
+        .envelope-card {
+            background-color: var(--bg-card);
+            border-radius: 24px;
+            padding: 45px 30px;
+            width: 90%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: var(--shadow-medium);
+            position: relative;
+            border: 1px solid rgba(95, 125, 97, 0.15);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .envelope-card::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            bottom: 15px;
+            border: 1px solid rgba(95, 125, 97, 0.2);
+            border-radius: 16px;
+            pointer-events: none;
+        }
+
+        .envelope-logo {
+            font-size: 2.2rem;
+            color: var(--color-primary);
+            margin-bottom: 20px;
+        }
+
+        .envelope-title {
+            font-family: var(--font-serif);
+            font-size: 2rem;
+            color: var(--color-text);
+            margin-bottom: 15px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .envelope-names {
+            font-family: var(--font-serif);
+            font-size: 2.6rem;
+            color: var(--color-primary);
+            margin: 15px 0;
+            font-style: italic;
+        }
+
+        .envelope-date {
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--color-text-muted);
+            margin-bottom: 35px;
+            font-weight: 500;
+        }
+
+        /* Pulsing "Open" Button */
+        .btn-open {
+            background-color: var(--color-primary);
+            color: #ffffff;
+            border: none;
+            padding: 14px 45px;
+            border-radius: 30px;
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(95, 125, 97, 0.3);
+            position: relative;
+            z-index: 10;
+            transition: var(--transition-smooth);
+            animation: pulse 2s infinite;
+        }
+
+        .btn-open:hover {
+            background-color: var(--color-primary-dark);
+            transform: scale(1.05);
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(95, 125, 97, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(95, 125, 97, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(95, 125, 97, 0); }
+        }
+
+        /* 2. AUDIO TOGGLE BUTTON */
+        #music-control {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background-color: var(--bg-card);
+            border: 1px solid rgba(95, 125, 97, 0.2);
+            box-shadow: var(--shadow-soft);
+            color: var(--color-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 999;
+            transition: var(--transition-smooth);
+        }
+
+        #music-control.playing {
+            animation: spin 6s linear infinite;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* MAIN CONTAINER */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* COMMON SECTION STYLING */
+        section {
+            margin-bottom: 60px;
+            text-align: center;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 24px;
+            padding: 40px 25px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(95, 125, 97, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section-title {
+            font-family: var(--font-serif);
+            font-size: 1.8rem;
+            color: var(--color-primary);
+            margin-bottom: 25px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 40px;
+            height: 1px;
+            background-color: var(--color-primary);
+            margin: 10px auto 0 auto;
+        }
+
+        /* HERO SECTION */
+        .hero-banner {
+            padding-top: 60px;
+        }
+
+        .hero-floral-frame {
+            width: 100px;
+            height: auto;
+            margin-bottom: 20px;
+            opacity: 0.8;
+        }
+
+        .hero-salutation {
+            font-size: 0.9rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--color-text-muted);
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .hero-names {
+            font-family: var(--font-serif);
+            font-size: 3.2rem;
+            color: var(--color-primary);
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+
+        .hero-text {
+            font-size: 1.05rem;
+            color: var(--color-text);
+            margin-bottom: 30px;
+            font-weight: 300;
+            padding: 0 10px;
+        }
+
+        /* TIMELINE SECTION */
+        .timeline {
+            position: relative;
+            padding-left: 20px;
+            text-align: left;
+            margin-top: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 30px;
+            top: 10px;
+            bottom: 10px;
+            width: 1px;
+            background: linear-gradient(to bottom, var(--color-primary) 0%, rgba(95,125,97,0.1) 100%);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 45px;
+            margin-bottom: 30px;
+        }
+
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-icon {
+            position: absolute;
+            left: 17px;
+            top: 2px;
+            width: 27px;
+            height: 27px;
+            border-radius: 50%;
+            background-color: #ffffff;
+            border: 2px solid var(--color-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: var(--color-primary);
+            z-index: 2;
+        }
+
+        .timeline-time {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--color-primary);
+            letter-spacing: 1px;
+        }
+
+        .timeline-title {
+            font-family: var(--font-serif);
+            font-size: 1.2rem;
+            color: var(--color-text);
+            margin: 5px 0;
+        }
+
+        .timeline-desc {
+            font-size: 0.85rem;
+            color: var(--color-text-muted);
+        }
+
+        /* CALENDAR & COUNTDOWN */
+        .calendar-container {
+            margin-bottom: 30px;
+        }
+
+        .calendar-header {
+            font-family: var(--font-serif);
+            font-size: 1.3rem;
+            color: var(--color-text);
+            margin-bottom: 15px;
+            text-transform: capitalize;
+        }
+
+        .calendar-table {
+            width: 100%;
+            max-width: 320px;
+            margin: 0 auto;
+            border-collapse: collapse;
+        }
+
+        .calendar-table th, .calendar-table td {
+            width: 14.28%;
+            text-align: center;
+            padding: 8px 0;
+            font-size: 0.85rem;
+        }
+
+        .calendar-table th {
+            font-weight: 500;
+            color: var(--color-text-muted);
+            border-bottom: 1px solid rgba(95, 125, 97, 0.1);
+        }
+
+        .calendar-table td {
+            color: var(--color-text);
+            font-weight: 400;
+            position: relative;
+        }
+
+        .calendar-table td.muted {
+            color: #d1d9d2;
+        }
+
+        .calendar-table td.event-day {
+            color: #ffffff;
+            font-weight: 600;
+            z-index: 1;
+        }
+
+        .calendar-table td.event-day::before {
+            content: '\f004'; /* FontAwesome heart */
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.8rem;
+            color: var(--color-primary);
+            z-index: -1;
+            opacity: 0.85;
+        }
+
+        /* Countdown */
+        .countdown-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .countdown-box {
+            background-color: rgba(95, 125, 97, 0.05);
+            padding: 12px 5px;
+            border-radius: 12px;
+            border: 1px solid rgba(95, 125, 97, 0.08);
+        }
+
+        .countdown-val {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--color-primary);
+            display: block;
+        }
+
+        .countdown-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--color-text-muted);
+            margin-top: 4px;
+        }
+
+        /* POLAROID PHOTO GALLERY */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            padding: 10px 0;
+        }
+
+        .polaroid {
+            background: #ffffff;
+            padding: 10px 10px 25px 10px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+            border-radius: 4px;
+            transition: var(--transition-smooth);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .polaroid img {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            border-radius: 2px;
+            display: block;
+        }
+
+        .polaroid-caption {
+            font-family: var(--font-serif);
+            font-size: 0.85rem;
+            text-align: center;
+            margin-top: 10px;
+            color: var(--color-text-muted);
+            font-style: italic;
+        }
+
+        /* Cute slight tilting */
+        .polaroid:nth-child(odd) {
+            transform: rotate(-3deg);
+        }
+
+        .polaroid:nth-child(even) {
+            transform: rotate(3deg);
+        }
+
+        .polaroid:hover {
+            transform: scale(1.05) rotate(0deg);
+            z-index: 10;
+            box-shadow: 0 15px 35px rgba(44, 62, 46, 0.15);
+        }
+
+        /* LIGHTBOX MODAL */
+        #lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(44, 62, 46, 0.95);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        #lightbox.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        #lightbox-img {
+            max-width: 90%;
+            max-height: 80%;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transform: scale(0.9);
+            transition: transform 0.4s ease;
+        }
+
+        #lightbox.active #lightbox-img {
+            transform: scale(1);
+        }
+
+        #lightbox-close {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            color: #ffffff;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        #lightbox-close:hover {
+            transform: scale(1.1);
+        }
+
+        /* GUESTBOOK / RSVP */
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--color-text);
+            letter-spacing: 0.5px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(95, 125, 97, 0.2);
+            background-color: #ffffff;
+            color: var(--color-text);
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            transition: var(--transition-smooth);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(95, 125, 97, 0.1);
+        }
+
+        textarea.form-input {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Custom stylish Radios */
+        .attendance-options {
+            display: flex;
+            gap: 15px;
+            margin-top: 5px;
+        }
+
+        .radio-box {
+            flex: 1;
+            position: relative;
+        }
+
+        .radio-box input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .radio-box label {
+            display: block;
+            text-align: center;
+            background-color: rgba(95, 125, 97, 0.03);
+            border: 1px solid rgba(95, 125, 97, 0.15);
+            padding: 12px 10px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            font-weight: 500;
+        }
+
+        .radio-box input:checked + label {
+            background-color: var(--color-primary);
+            color: #ffffff;
+            border-color: var(--color-primary);
+            box-shadow: 0 4px 12px rgba(95, 125, 97, 0.2);
+        }
+
+        .btn-submit {
+            width: 100%;
+            background-color: var(--color-primary);
+            color: #ffffff;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            box-shadow: 0 5px 15px rgba(95, 125, 97, 0.15);
+        }
+
+        .btn-submit:hover {
+            background-color: var(--color-primary-dark);
+            transform: translateY(-2px);
+        }
+
+        /* Wishes display dynamic list */
+        .wishes-list {
+            margin-top: 30px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 5px;
+            text-align: left;
+        }
+
+        .wish-card {
+            background-color: rgba(95, 125, 97, 0.03);
+            border-left: 3px solid var(--color-primary);
+            padding: 15px;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 15px;
+            animation: slideIn 0.5s ease forwards;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .wish-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .wish-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--color-primary);
+        }
+
+        .wish-status {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .wish-status.yes {
+            background-color: rgba(95, 125, 97, 0.1);
+            color: var(--color-primary);
+        }
+
+        .wish-status.no {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
+        }
+
+        .wish-text {
+            font-size: 0.85rem;
+            color: var(--color-text);
+            font-style: italic;
+        }
+
+        /* LOCATION & MAP */
+        .location-info {
+            margin-bottom: 25px;
+        }
+
+        .location-icon {
+            font-size: 2rem;
+            color: var(--color-primary);
+            margin-bottom: 10px;
+        }
+
+        .location-title {
+            font-family: var(--font-serif);
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+        }
+
+        .location-text {
+            font-size: 0.9rem;
+            color: var(--color-text-muted);
+            line-height: 1.5;
+        }
+
+        .map-iframe-container {
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(95, 125, 97, 0.1);
+            height: 250px;
+            margin-bottom: 20px;
+        }
+
+        .map-iframe-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .btn-map {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #ffffff;
+            color: var(--color-primary);
+            border: 1px solid var(--color-primary);
+            padding: 10px 24px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: var(--transition-smooth);
+        }
+
+        .btn-map:hover {
+            background-color: var(--color-primary);
+            color: #ffffff;
+        }
+
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding: 40px 20px 60px 20px;
+            font-size: 0.8rem;
+            color: var(--color-text-muted);
+            border-top: 1px solid rgba(95, 125, 97, 0.1);
+        }
+
+        footer .names {
+            font-family: var(--font-serif);
+            font-size: 1.2rem;
+            color: var(--color-primary);
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body class="locked">
+
+    <!-- Leaf Decor SVGs for Background elegance -->
+    <svg class="leaf-decor leaf-top-left" viewBox="0 0 100 100" width="150" height="150">
+        <path d="M10,10 C30,30 40,60 30,80 C50,60 60,30 80,10" fill="none" stroke="#5f7d61" stroke-width="2"/>
+        <path d="M30,30 C45,35 50,45 45,50 C40,45 35,40 30,30" fill="#5f7d61"/>
+        <path d="M50,50 C65,55 70,65 65,70 C60,65 55,60 50,50" fill="#5f7d61"/>
+    </svg>
+    <svg class="leaf-decor leaf-top-right" viewBox="0 0 100 100" width="150" height="150">
+        <path d="M10,10 C30,30 40,60 30,80 C50,60 60,30 80,10" fill="none" stroke="#5f7d61" stroke-width="2"/>
+        <path d="M30,30 C45,35 50,45 45,50 C40,45 35,40 30,30" fill="#5f7d61"/>
+    </svg>
+
+    <!-- 1. STARTING SCREEN / ENVELOPE -->
+    <div id="envelope-wrapper">
+        <div class="envelope-card">
+            <div class="envelope-logo"><i class="fa-solid fa-envelope-open-text"></i></div>
+            <div class="envelope-title">Шақыру хат</div>
+            <hr style="width: 50px; border: 0; border-top: 1px solid rgba(95, 125, 97, 0.3); margin: 0 auto;">
+            <div class="envelope-names">Арман & Аружан</div>
+            <div class="envelope-date">15 Мамыр 2027 жыл</div>
+            <button class="btn-open" onclick="openEnvelope()">Ашу</button>
+        </div>
+    </div>
+
+    <!-- 2. FLOATING MUSIC TOGGLE BUTTON -->
+    <div id="music-control" onclick="toggleMusic()">
+        <i class="fa-solid fa-music"></i>
+    </div>
+    
+    <!-- AUDIO ELEMENT (Instrumental gentle piano music) -->
+    <audio id="bg-audio" loop preload="auto">
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- MAIN INVITATION CONTENT -->
+    <div class="container">
+
+        <!-- HERO BANNER -->
+        <section class="hero-banner fade-in-element">
+            <img class="hero-floral-frame" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50,15 C65,15 85,35 85,50 C85,65 65,85 50,85 C35,85 15,65 15,50 C15,35 35,15 50,15 Z' fill='none' stroke='%235f7d61' stroke-width='1'/><path d='M50,10 L50,20 M50,80 L50,90 M10,50 L20,50 M80,50 L90,50' stroke='%235f7d61' stroke-width='1'/></svg>" alt="Floral Frame">
+            <p class="hero-salutation">Сәлемдеме</p>
+            <h1 class="hero-names">Арман<br>&<br>Аружан</h1>
+            <p class="hero-text">
+                Сіздерді салтанатты тойымыздың қадірлі қонағы болуға шақырамыз! Махаббатымыздың куәсі болып, қуанышымызды бірге бөлісіңіздер.
+            </p>
+        </section>
+
+        <!-- EVENT DETAILS CARD -->
+        <section class="card fade-in-element">
+            <h2 class="section-title">Той Иелері</h2>
+            <p style="font-size: 0.95rem; line-height: 1.7; color: var(--color-text);">
+                Құрметті ағайын-туыс, бауырлар және дос-жарандар! <br><br>
+                Өмірдегі ең бақытты, ең маңызды сәтіміз — шаңырақ көтеру тойымызда сіздерді асыға күтеміз. Махаббат пен сыйластықтың ортасында өтетін салтанатты кешіміздің көркі болыңыздар!
+            </p>
+        </section>
+
+        <!-- TIMELINE SECTION -->
+        <section class="card fade-in-element">
+            <h2 class="section-title">Той Бағдарламасы</h2>
+            <div class="timeline">
+                
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fa-solid fa-users"></i></div>
+                    <div class="timeline-time">17:00</div>
+                    <h3 class="timeline-title">Қонақтарды қарсы алу</h3>
+                    <p class="timeline-desc">Ең жақын және қадірлі қонақтарымыздың жиналуы, ақ тілектер мен фотосессия</p>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fa-solid fa-ring"></i></div>
+                    <div class="timeline-time">18:00</div>
+                    <h3 class="timeline-title">Неке қию рәсімі</h3>
+                    <p class="timeline-desc">Жас жұбайлардың неке серті мен салтанатты неке қию рәсімі</p>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fa-solid fa-champagne-glasses"></i></div>
+                    <div class="timeline-time">19:00</div>
+                    <h3 class="timeline-title">Ұлы тойдың басталуы</h3>
+                    <p class="timeline-desc">Сән-салтанатпен думанды шоу-бағдарлама, билер және мерекелік дастархан</p>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fa-solid fa-cake-candles"></i></div>
+                    <div class="timeline-time">22:00</div>
+                    <h3 class="timeline-title">Той торты мен Тәтті сәт</h3>
+                    <p class="timeline-desc">Мерекелік торт кесу және жарық шоуы</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- CALENDAR & TIMER -->
+        <section class="card fade-in-element">
+            <h2 class="section-title">Мереке Күні</h2>
+            
+            <div class="calendar-container">
+                <div class="calendar-header">Мамыр 2027</div>
+                <table class="calendar-table">
+                    <thead>
+                        <tr>
+                            <th>Дс</th>
+                            <th>Сс</th>
+                            <th>Ср</th>
+                            <th>Бс</th>
+                            <th>Жм</th>
+                            <th>Сн</th>
+                            <th>Жк</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="muted">26</td>
+                            <td class="muted">27</td>
+                            <td class="muted">28</td>
+                            <td class="muted">29</td>
+                            <td class="muted">30</td>
+                            <td>1</td>
+                            <td>2</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>4</td>
+                            <td>5</td>
+                            <td>6</td>
+                            <td>7</td>
+                            <td>8</td>
+                            <td>9</td>
+                        </tr>
+                        <tr>
+                            <td>10</td>
+                            <td>11</td>
+                            <td>12</td>
+                            <td>13</td>
+                            <td>14</td>
+                            <td class="event-day">15</td>
+                            <td>16</td>
+                        </tr>
+                        <tr>
+                            <td>17</td>
+                            <td>18</td>
+                            <td>19</td>
+                            <td>20</td>
+                            <td>21</td>
+                            <td>22</td>
+                            <td>23</td>
+                        </tr>
+                        <tr>
+                            <td>24</td>
+                            <td>25</td>
+                            <td>26</td>
+                            <td>27</td>
+                            <td>28</td>
+                            <td>29</td>
+                            <td>30</td>
+                        </tr>
+                        <tr>
+                            <td>31</td>
+                            <td class="muted">1</td>
+                            <td class="muted">2</td>
+                            <td class="muted">3</td>
+                            <td class="muted">4</td>
+                            <td class="muted">5</td>
+                            <td class="muted">6</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Countdown Timer -->
+            <div class="countdown-container">
+                <p style="font-size: 0.85rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 2px;">Тойға дейін қалды:</p>
+                <div class="countdown-grid">
+                    <div class="countdown-box">
+                        <span class="countdown-val" id="days">00</span>
+                        <span class="countdown-label">Күн</span>
+                    </div>
+                    <div class="countdown-box">
+                        <span class="countdown-val" id="hours">00</span>
+                        <span class="countdown-label">Сағат</span>
+                    </div>
+                    <div class="countdown-box">
+                        <span class="countdown-val" id="minutes">00</span>
+                        <span class="countdown-label">Минут</span>
+                    </div>
+                    <div class="countdown-box">
+                        <span class="countdown-val" id="seconds">00</span>
+                        <span class="countdown-label">Секунд</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PHOTO GALLERY -->
+        <section class="fade-in-element">
+            <h2 class="section-title">Естелік Сәттер</h2>
+            <div class="gallery-grid">
+                
+                <div class="polaroid" onclick="openLightbox('https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=600')">
+                    <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=400" alt="Махаббат хикаясы">
+                    <div class="polaroid-caption">Сүйіспеншілік</div>
+                </div>
+
+                <div class="polaroid" onclick="openLightbox('https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&q=80&w=600')">
+                    <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&q=80&w=400" alt="Бақытты сәт">
+                    <div class="polaroid-caption">Бірге мәңгі</div>
+                </div>
+
+                <div class="polaroid" onclick="openLightbox('https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&q=80&w=600')">
+                    <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&q=80&w=400" alt="Қол ұстасу">
+                    <div class="polaroid-caption">Үндестік</div>
+                </div>
+
+                <div class="polaroid" onclick="openLightbox('https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&q=80&w=600')">
+                    <img src="https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&q=80&w=400" alt="Жылы сезім">
+                    <div class="polaroid-caption">Армандау</div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- RSVP & GUESTBOOK FORM -->
+        <section class="card fade-in-element">
+            <h2 class="section-title">Тілек Білдіру</h2>
+            <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 25px;">Салтанатқа келу мүмкіндігіңізді растауыңызды және ақ тілектеріңізді қалдыруды өтінеміз:</p>
+            
+            <form id="rsvp-form" onsubmit="submitWish(event)">
+                <div class="form-group">
+                    <label class="form-label" for="guest-name">Аты-жөніңіз:</label>
+                    <input class="form-input" type="text" id="guest-name" required placeholder="Мысалы: Азамат немесе Отбасымызбен">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Тойға келесіз бе?</label>
+                    <div class="attendance-options">
+                        <div class="radio-box">
+                            <input type="radio" id="coming-yes" name="attendance" value="Иә, келемін" checked>
+                            <label for="coming-yes"><i class="fa-regular fa-circle-check"></i> Иә, келемін</label>
+                        </div>
+                        <div class="radio-box">
+                            <input type="radio" id="coming-no" name="attendance" value="Келе алмаймын">
+                            <label for="coming-no"><i class="fa-regular fa-circle-xmark"></i> Келе алмаймын</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="guest-wish">Ақ тілегіңіз (міндетті емес):</label>
+                    <textarea class="form-input" id="guest-wish" placeholder="Жас жұбайларға арналған ыстық тілектеріңіз..."></textarea>
+                </div>
+
+                <button class="btn-submit" type="submit">Жіберу</button>
+            </form>
+
+            <!-- GUESTBOOK REALTIME CONTAINER -->
+            <div class="wishes-list" id="wishes-container">
+                <div class="wish-card">
+                    <div class="wish-header">
+                        <span class="wish-name">Әлия & Мұрат</span>
+                        <span class="wish-status yes">Иә, келеді</span>
+                    </div>
+                    <div class="wish-text">«Махаббаттарыңыз мәңгілік болсын! Керемет той тілейміз!»</div>
+                </div>
+                <div class="wish-card">
+                    <div class="wish-header">
+                        <span class="wish-name">Нұрлан мырза</span>
+                        <span class="wish-status yes">Иә, келеді</span>
+                    </div>
+                    <div class="wish-text">«Үлгілі де бақытты отбасы болыңыздар! Той құтты болсын!»</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- LOCATION & MAP -->
+        <section class="card fade-in-element">
+            <h2 class="section-title">Салтанат Өтетін Орны</h2>
+            
+            <div class="location-info">
+                <div class="location-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+                <h3 class="location-title">«Royal Plaza» Салтанат Сарайы</h3>
+                <p class="location-text">
+                    Абай даңғылы, 150/2 ғимараты<br>
+                    Алматы қаласы, Қазақстан
+                </p>
+            </div>
+
+            <!-- Stylized dynamic open map framework -->
+            <div class="map-iframe-container">
+                <!-- Using placeholder styled simple view, can be loaded dynamically with actual maps -->
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2906.7770732890533!2d76.89975307593674!3d43.23512727112563!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x38836ecba63c5a53%3A0xe7afb0d77f884a25!2z0L_RgC3Rgi4g0JDQsdCw0Y8sINCQ0LvQvNCw0YLRiywg0JrQsNC30LDRhdGB0YLQsNC9!5e0!3m2!1sru!2skz!4v1700000000000!5m2!1sru!2skz" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+
+            <a class="btn-map" href="https://maps.google.com/?q=Royal+Plaza+Almaty+Abay" target="_blank">
+                <i class="fa-solid fa-location-arrow"></i> Картадан бағыт ашу
+            </a>
+        </section>
+
+    </div>
+
+    <!-- LIGHTBOX GALLERY COMPONENT -->
+    <div id="lightbox" onclick="closeLightbox()">
+        <span id="lightbox-close"><i class="fa-solid fa-xmark"></i></span>
+        <img id="lightbox-img" src="" alt="Fullscreen view" onclick="event.stopPropagation()">
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="names">Арман & Аружан</div>
+        <p>Махаббат пен үйлесімділікте бас қосқан жандардың салтанатты шақыруы.</p>
+        <p style="margin-top: 15px; font-size: 0.75rem; opacity: 0.65;">&copy; 2027. Барлық құқықтар қорғалған.</p>
+    </footer>
+
+    <!-- JAVASCRIPT FOR INTERACTIVE EFFECTS -->
+    <script>
+        // Opening Envelope Animation
+        function openEnvelope() {
+            const envelope = document.getElementById('envelope-wrapper');
+            envelope.classList.add('opened');
+            document.body.classList.remove('locked');
+            
+            // Start audio playing
+            const audio = document.getElementById('bg-audio');
+            audio.play().then(() => {
+                document.getElementById('music-control').classList.add('playing');
+            }).catch(e => {
+                console.log("Auto-play was blocked or prevented. Music will play once user interacts.");
+            });
+
+            // Initialize scroll animations
+            initScrollAnimations();
+        }
+
+        // Music controls
+        function toggleMusic() {
+            const audio = document.getElementById('bg-audio');
+            const control = document.getElementById('music-control');
+            if (audio.paused) {
+                audio.play();
+                control.classList.add('playing');
+            } else {
+                audio.pause();
+                control.classList.remove('playing');
+            }
+        }
+
+        // Countdown Timer to May 15, 2027 at 17:00
+        const eventDate = new Date('2027-05-15T17:00:00').getTime();
+
+        const timerInterval = setInterval(() => {
+            const now = new Date().getTime();
+            const diff = eventDate - now;
+
+            if (diff <= 0) {
+                clearInterval(timerInterval);
+                document.getElementById('days').innerText = "00";
+                document.getElementById('hours').innerText = "00";
+                document.getElementById('minutes').innerText = "00";
+                document.getElementById('seconds').innerText = "00";
+                return;
+            }
+
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('days').innerText = String(d).padStart(2, '0');
+            document.getElementById('hours').innerText = String(h).padStart(2, '0');
+            document.getElementById('minutes').innerText = String(m).padStart(2, '0');
+            document.getElementById('seconds').innerText = String(s).padStart(2, '0');
+        }, 1000);
+
+        // Lightbox functionality
+        function openLightbox(src) {
+            const lightbox = document.getElementById('lightbox');
+            const img = document.getElementById('lightbox-img');
+            img.src = src;
+            lightbox.classList.add('active');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+        }
+
+        // Guestbook interactive wishes submission
+        function submitWish(event) {
+            event.preventDefault();
+            const nameInput = document.getElementById('guest-name');
+            const wishInput = document.getElementById('guest-wish');
+            const attendanceInput = document.querySelector('input[name="attendance"]:checked');
+
+            if (!nameInput.value.trim()) return;
+
+            // Create container element
+            const wishesContainer = document.getElementById('wishes-container');
+            const wishCard = document.createElement('div');
+            wishCard.className = "wish-card";
+
+            const header = document.createElement('div');
+            header.className = "wish-header";
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = "wish-name";
+            nameSpan.innerText = nameInput.value;
+
+            const statusSpan = document.createElement('span');
+            const isYes = attendanceInput.value === "Иә, келемін";
+            statusSpan.className = "wish-status " + (isYes ? "yes" : "no");
+            statusSpan.innerText = isYes ? "Иә, келеді" : "Өкінішке орай";
+
+            header.appendChild(nameSpan);
+            header.appendChild(statusSpan);
+            wishCard.appendChild(header);
+
+            if (wishInput.value.trim()) {
+                const textDiv = document.createElement('div');
+                textDiv.className = "wish-text";
+                textDiv.innerText = `«${wishInput.value}»`;
+                wishCard.appendChild(textDiv);
+            }
+
+            // Insert to top of container
+            wishesContainer.insertBefore(wishCard, wishesContainer.firstChild);
+
+            // Reset form
+            nameInput.value = "";
+            wishInput.value = "";
+            
+            // Nice scrolling to guestbook section
+            wishCard.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Scroll animations using Intersection Observer
+        function initScrollAnimations() {
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.1
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target); // Trigger only once
+                    }
+                });
+            }, observerOptions);
+
+            const animElements = document.querySelectorAll('.fade-in-element');
+            animElements.forEach(el => observer.observe(el));
+        }
+    </script>
+</body>
+</html>
